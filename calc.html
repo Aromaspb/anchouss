@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Калькулятор для игры «Слово»: разбивка нужной суммы очков на ходы из заданных множителей. Игра слово за слово, калькулятор карась, калькулятор язь, калькулятор сейф.">
+<meta name="keywords" content="игра слово за слово, калькулятор карась, калькулятор язь, калькулятор слово, слово за слово, очки, бонус, сейф">
+<meta property="og:title" content="Калькулятор Анчоус">
+<meta property="og:description" content="Калькулятор для игры «Слово»: разбивка нужной суммы очков на ходы из заданных множителей.">
+<meta property="og:type" content="website">
+<title>Калькулятор Анчоус</title>
+<link rel="stylesheet" href="css/style.css?v=34">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <h1>Калькулятор Анчоус</h1>
+    <p class="subtitle">калькулятор для сейфа игры Слово.</p>
+    <nav class="header-menu" aria-label="Меню калькулятора"><button type="button" class="header-menu-btn" id="btn-help-cheat" title="Таблица комбинаций плиток для каждого количества очков (3–30)">Шпаргалка</button><button type="button" class="header-menu-btn" id="btn-help-help" title="Помощь: как пользоваться калькулятором">Справка</button><button type="button" class="header-menu-btn" id="btn-export" title="Все данные (вкладки, множители с подсказками, параметры) — скачать в файл или скопировать в текст">Экспорт данных</button><button type="button" class="header-menu-btn" id="btn-import" title="Восстановить данные из текста (JSON) или из файла (например, после переезда сайта на новый адрес)">Импорт данных</button></nav>    <div class="fish" aria-hidden="true">
+      <div class="fin-top"></div>
+      <div class="tail"><div class="tail-in"></div></div>
+      <div class="body"><div class="eye"></div></div>
+      <div class="fin-side"></div>
+    </div>
+  </div>
+</header>
+<main class="container">
+<!-- Вкладки (множители каждой вкладки считаются отдельно) -->
+<div class="tabs-bar">
+  <div class="tabs" id="tabs" role="tablist" aria-label="Вкладки с множителями"></div>
+  <button type="button" class="btn btn-small btn-add-tab" id="btn-add-tab" title="Добавить вкладку с другими множителями">+ Вкладка</button>
+</div>
+<!-- Форма параметров текущей вкладки -->
+<form id="calc-form" class="card" autocomplete="off">
+  <!-- Раздел «Множители»: 1) кнопки, 2) форма добавления, 3) список -->
+  <div class="field">
+    <label for="multipliers">Множители</label>
+    <div class="chips-actions">
+      <button type="button" class="btn btn-small" id="btn-copy-mults" title="Скопировать все множители текущей вкладки с подсказками (по одному в строке, подсказка после двоеточия)">Копировать все</button>
+      <button type="button" class="btn btn-small" id="btn-add-list" title="Добавить несколько множителей сразу: откроется окно с полем для списка">Добавить список</button>
+    </div>
+    <div class="chips" id="chips" aria-label="Список множителей"></div>
+    <div class="mult-add">
+      <div class="mult-add-title">Новый множитель</div>
+      <div class="chips-row">
+        <button type="button" class="btn btn-small mult-add-btn" id="btn-add-mult">+ Добавить</button>
+        <div class="mult-paste-row">
+          <button type="button" class="paste-btn" data-target="new-mult" title="Вставить из буфера" aria-label="Вставить значение из буфера обмена в поле «новый множитель»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button>
+          <input type="number" id="new-mult" class="mult-input" min="1" step="1">
+          <button type="button" class="clear-btn" data-target="new-mult" title="Очистить поле" aria-label="Очистить поле «новый множитель»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </div>
+        <input type="text" id="new-mult-tip" class="mult-tip-input" maxlength="60" placeholder="подсказка к множителю (необязательно)">
+      </div>
+    </div>
+  </div>
+  <!-- Очки: бонус за рекламу, уже набрано, нужно набрать -->
+  <div class="grid">
+    <div class="field">
+      <label for="bonus">Бонус за рекламу</label>
+      <div class="field-row">
+        <button type="button" class="paste-btn" data-target="bonus" title="Вставить из буфера" aria-label="Вставить значение из буфера обмена в поле «Бонус за рекламу»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button>
+        <input type="number" id="bonus" name="bonus" min="0" step="1" placeholder="не используется">
+        <button type="button" class="clear-btn" data-target="bonus" title="Очистить поле" aria-label="Очистить поле «Бонус за рекламу»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="already">Уже набрано</label>
+      <div class="field-row">
+        <button type="button" class="paste-btn" data-target="already" title="Вставить из буфера" aria-label="Вставить значение из буфера обмена в поле «Уже набрано»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button>
+        <input type="number" id="already" name="already" min="0" step="1" value="0">
+        <button type="button" class="clear-btn" data-target="already" title="Очистить поле" aria-label="Очистить поле «Уже набрано»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="target">Нужно набрать</label>
+      <div class="field-row">
+        <button type="button" class="paste-btn" data-target="target" title="Вставить из буфера" aria-label="Вставить значение из буфера обмена в поле «Нужно набрать»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button>
+        <input type="number" id="target" name="target" min="0" step="1" value="0" required>
+        <button type="button" class="clear-btn" data-target="target" title="Очистить поле" aria-label="Очистить поле «Нужно набрать»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" id="btn-calc">Подсчёт</button>
+    <button type="button" class="btn btn-small" id="btn-reset" title="Сбросить параметры текущей вкладки">Сброс</button>
+  </div>
+  <!-- Всплывающее окно: добавить список множителей (текстовое поле + вставка из буфера) -->
+  <div class="modal-backdrop hidden" id="modal-list">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-list-title">
+      <div class="modal-head">
+        <h3 id="modal-list-title">Добавить список множителей</h3>
+        <button type="button" class="modal-x" id="btn-modal-close" title="Закрыть" aria-label="Закрыть окно">&#10005;</button>
+      </div>
+      <p class="modal-note">Введите числа через запятую, пробел или с новой строки. Подсказка к множителю — после двоеточия, например <b>131: бонус за рекламу</b>. Дубликаты добавляются как есть, как при обычном добавлении.</p>
+      <div class="modal-row">
+        <button type="button" class="paste-btn" data-target="list-input" title="Вставить из буфера" aria-label="Вставить список из буфера обмена"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button>
+        <textarea id="list-input" rows="6" placeholder="например: 7, 10, 131: бонус за рекламу&#10;или по одному в строке:&#10;7&#10;10&#10;131: бонус за рекламу"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-modal-add">Добавить</button>
+        <button type="button" class="btn btn-small" id="btn-modal-cancel">Отмена</button>
+      </div>
+    </div>
+  </div>
+  <!-- Всплывающее окно: импорт данных — из текста (JSON) или из файла.
+       Восстановление состояния, напр. после переезда сайта -->
+  <div class="modal-backdrop hidden" id="modal-import">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+      <div class="modal-head">
+        <h3 id="modal-import-title">Импорт данных</h3>
+        <button type="button" class="modal-x" id="btn-import-close" title="Закрыть" aria-label="Закрыть окно">&#10005;</button>
+      </div>
+      <p class="modal-note">Восстановит сохранённое состояние (JSON, ключ <b>anchovy-calc-v1</b>) — из буфера/текста или из файла экспорта.</p>
+      <div class="modal-tabs" role="tablist" aria-label="Источник данных">
+        <button type="button" class="modal-tab active" id="tab-import-text" role="tab">Из текста</button>
+        <button type="button" class="modal-tab" id="tab-import-file" role="tab">Из файла</button>
+      </div>
+      <div class="import-mode" role="radiogroup" aria-label="Способ импорта">
+        <label class="radio-opt"><input type="radio" name="import-mode" value="replace" checked> Перезаписать (заменить текущие данные)</label>
+        <label class="radio-opt"><input type="radio" name="import-mode" value="add"> Добавить (добавить вкладки к существующим)</label>
+      </div>
+      <div id="import-pane-text">
+        <div class="modal-row">
+          <button type="button" class="paste-btn" data-target="import-input" title="Вставить из буфера" aria-label="Вставить данные из буфера обмена"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button>
+          <textarea id="import-input" rows="6" placeholder='{"active":0,"tabs":[{"name":"Вкладка 1","already":0,"target":0,"bonus":"","mults":[{"v":7,"tip":""}],"results":[]}]}'></textarea>
+        </div>
+      </div>
+      <div id="import-pane-file" class="hidden">
+        <div class="file-pick">
+          <input type="file" id="import-file" accept=".json,application/json">
+          <span class="file-name" id="import-file-name">Файл не выбран</span>
+        </div>
+        <p class="modal-note">Выберите файл, скачанный кнопкой «Экспорт данных» (anchovy-calc-data.json), или скопированный из DevTools старого адреса.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-import-do">Импортировать</button>
+        <button type="button" class="btn btn-small" id="btn-import-cancel">Отмена</button>
+      </div>
+    </div>
+  </div>
+  <!-- Всплывающее окно: экспорт данных — в файл (скачать) или в текст (скопировать) -->
+  <div class="modal-backdrop hidden" id="modal-export">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-export-title">
+      <div class="modal-head">
+        <h3 id="modal-export-title">Экспорт данных</h3>
+        <button type="button" class="modal-x" id="btn-export-close" title="Закрыть" aria-label="Закрыть окно">&#10005;</button>
+      </div>
+      <p class="modal-note">Все данные: вкладки, множители с подсказками, параметры, результаты. Для переноса на новый адрес или устройство.</p>
+      <div class="modal-tabs" role="tablist" aria-label="Способ экспорта">
+        <button type="button" class="modal-tab active" id="tab-export-file" role="tab">В файл</button>
+        <button type="button" class="modal-tab" id="tab-export-text" role="tab">В текст</button>
+      </div>
+      <div id="export-pane-file">
+        <p class="modal-note">Кнопка «Скачать файл» сохранит <b>anchovy-calc-data.json</b>.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="btn-export-dl">Скачать файл</button>
+        </div>
+      </div>
+      <div id="export-pane-text" class="hidden">
+        <div class="modal-row">
+          <button type="button" class="btn btn-small" id="btn-export-copy" title="Скопировать JSON в буфер обмена">Копировать</button>
+          <textarea id="export-input" rows="6" readonly placeholder="Здесь появится JSON"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-small" id="btn-export-cancel">Отмена</button>
+      </div>
+    </div>
+  </div>
+  <!-- Всплывающее окно: шпаргалка (как начисляются очки в игре «Слово») -->
+  <div class="modal-backdrop hidden" id="modal-cheat">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="modal-cheat-title">
+      <div class="modal-head">
+        <h3 id="modal-cheat-title">Шпаргалка: как начисляются очки</h3>
+        <button type="button" class="modal-x" id="btn-cheat-close" title="Закрыть" aria-label="Закрыть окно">&#10005;</button>
+      </div>
+      <div class="help-body">
+  <div class="cheat-legend">
+    <span class="lg"><span class="ctile"></span> буква (без бонуса)</span>
+    <span class="lg"><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span> бонус буквы</span>
+    <span class="cheat-note">Важно местоположение &times;2 и &times;3!</span>
+    <span class="lg"><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span> бонус слова</span>
+    <span class="cheat-note">с2 и с3 могут стоять в любом месте слова, поэтому на схеме обозначены на каждой позиции.</span>
+  </div>
+  <div class="cheat-table">
+    <div class="cheat-row"><span class="cheat-n">3 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">4 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">5 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">6 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">7 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">8 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">9 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span></span></span></div><div class="cheat-row"><span class="cheat-n">10 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">11 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">12 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">13 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">14 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">15 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">16 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">17 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">18 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">19 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">20 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span></span></span></div><div class="cheat-row"><span class="cheat-n">21 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">22 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">23 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">24 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">25 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span><span class="ctile"></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">26 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">27 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x2"><span>&times;2</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">29 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"></span><span class="ctile"></span><span class="ctile"></span><span class="ctile"><span class="cb tr x3"><span>&times;3</span></span></span><span class="ctile"></span><span class="ctile"></span></span></span></div><div class="cheat-row"><span class="cheat-n">30 очк.</span><span class="cheat-combos"><span class="cheat-combo"><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span><span class="ctile"><span class="cb bl w3"><span>&#1089;3</span></span></span></span><span class="cheat-or">или</span><span class="cheat-combo"><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span><span class="ctile"><span class="cb bl w2"><span>&#1089;2</span></span></span></span></span></div>  </div>
+  <div class="cheat-old">
+    <h4>Текстовая шпаргалка</h4>
+    <ul>
+      <li>3 очка — слово из двух букв</li>
+      <li>4 очка — &times;2 в начале слова из двух букв</li>
+      <li>5 очков — &times;3 в начале слова из двух букв</li>
+      <li>6 очков — слово из трёх букв без множителя</li>
+      <li>7 очков — &times;2 в начале слова из трёх букв</li>
+      <li>8 очков — &times;3 в начале слова из трёх букв</li>
+      <li>9 очков — слово из трёх букв, где на конце &times;2</li>
+      <li>10 очков — слово из четырёх букв без множителя</li>
+      <li>12 очков — с2 слово из трёх букв</li>
+      <li>15 очков — слово из 5 букв без множителя</li>
+      <li>18 очков — с3 слово из трёх букв</li>
+      <li>20 очков — с2 слово из четырёх букв</li>
+      <li>30 очков — с3 слово из четырёх букв</li>
+    </ul>
+  </div>
+</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-small" id="btn-cheat-cancel">Закрыть</button>
+      </div>
+    </div>
+  </div>
+  <!-- Всплывающее окно: справка (как пользоваться калькулятором) -->
+  <div class="modal-backdrop hidden" id="modal-help">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="modal-help-title">
+      <div class="modal-head">
+        <h3 id="modal-help-title">Справка: как пользоваться калькулятором</h3>
+        <button type="button" class="modal-x" id="btn-help-close" title="Закрыть" aria-label="Закрыть окно">&#10005;</button>
+      </div>
+      <div class="help-body">
+  <p class="help-p">Калькулятор помогает спланировать ходы в игре «Слово»: он разбивает <b>остаток очков</b>, который ещё нужно набрать, на <b>1, 2 или 3 хода</b> из ваших множителей. Множители и нужная сумма копируются прямо из игры.</p>
+
+  <h4 class="help-h">1. Ввод данных</h4>
+  <ul class="help-list">
+    <li><b>Уже набрано</b> — сколько очков у вас уже есть.</li>
+    <li><b>Нужно набрать</b> — целевая сумма (например, для сейфа).</li>
+    <li><b>Бонус за рекламу</b> — если в игре есть бонус к множителю (например, +3). Калькулятор покажет варианты и с ним, и без него.</li>
+    <li><b>Множители</b> — значения, которыми можно умножать очки (те, что вы видите в игре). Кнопка с буфером (слева от поля) вставляет число из буфера обмена; крестик (справа) очищает поле.</li>
+  </ul>
+  <p class="help-p">К каждому множителю можно добавить <b>подсказку</b> (текст в поле рядом) — она всплывает при наведении/тапе на множитель в результатах.</p>
+
+  <h4 class="help-h">2. Подсчёт</h4>
+  <p class="help-p">Нажмите <b>Подсчёт</b>. Калькулятор найдёт варианты из <b>не более трёх ходов</b>, где каждый ход — <b>множитель &times; число очков</b>, и число очков в каждом ходе <b>не меньше 3</b> (в игре ход короче 3 очков невозможен). Осталось набрать = «Нужно набрать» &minus; «Уже набрано».</p>
+
+  <h4 class="help-h">3. Результаты</h4>
+  <ul class="help-list">
+    <li><b>Один ход</b> — если остаток делится на один множитель (показывается первым).</li>
+    <li><b>Три хода</b> — первый ход всегда с <b>максимальным множителем</b> (он закрывает б&oacute;льшую часть суммы), второй и третий подбирают остаток. Показаны лучшие 2, остальные — по кнопке «Показать еще». После разворачивания кнопки «Свернуть» (сверху и снизу) скрывают остальные варианты — сворачивают до 2.</li>
+    <li><b>Два хода</b> — все варианты, отсортированы по <b>возрастанию общего числа очков</b> (меньше очков = проще и быстрее).</li>
+  </ul>
+  <p class="help-p">В строке результата: <span class="m">синим</span> — множитель, <span class="c">коричневым</span> — число очков. Клик по строке — <b>подсвечивает</b> её (выделение остаётся, пока не кликнете по другой строке). Кнопка копирования в конце строки копирует ход в буфер (например, «131 &times; 5 + 7 &times; 8»). Формула вида <b>(m+b)</b> — множитель с бонусом за рекламу.</p>
+
+  <h4 class="help-h">4. Вкладки</h4>
+  <p class="help-p">Можно вести несколько независимых наборов (например, разные цели или разные множители): <b>+ Вкладка</b> добавляет, карандаш — переименовывает, крестик — удаляет. У каждой вкладки свои множители, параметры и результаты.</p>
+
+  <h4 class="help-h">5. Множители: добавление и редактирование</h4>
+  <ul class="help-list">
+    <li><b>+ Добавить</b> — добавить один множитель из поля (Enter тоже работает).</li>
+    <li><b>Добавить список</b> — окно для вставки сразу нескольких: числа через запятую/пробел/строки, подсказка после двоеточия (например, <b>131: бонус за рекламу</b>).</li>
+    <li><b>Копировать все</b> — скопировать список текущей вкладки (с подсказками) в буфер. Кнопка не показывается, пока в вкладке нет ни одного множителя.</li>
+    <li><b>Клик по множителю в списке</b> — редактировать его (число + подсказка), Enter или галочка — сохранить, Esc — отмена (видимой кнопки отмены нет). Иконка корзины справа от множителя — <b>удалить</b> его (в режиме редактирования подсвечивается красным; между галочкой и корзиной оставлен зазор, чтобы не промахнуться при тапе).</li>
+  </ul>
+  <p class="help-p">Любое изменение множителей или параметров сбрасывает результаты — нажмите «Подсчёт» заново.</p>
+
+  <h4 class="help-h">6. Сохранение и перенос данных</h4>
+  <p class="help-p">Всё состояние (вкладки, множители, параметры, результаты) автоматически хранится в вашем браузере и переживает закрытие вкладки. Для переноса на другое устройство или после переезда сайта используйте <b>Экспорт данных</b> (скачать файл / скопировать текст) и <b>Импорт данных</b> (из файла / из текста, режим «Перезаписать» или «Добавить»). Обе кнопки — в зелёной шапке сайта, рядом с «Справка».</p>
+
+  <h4 class="help-h">7. Шпаргалка</h4>
+  <p class="help-p">Не уверены, как в игре считаются очки и бонусы? Пункт <b>Шпаргалка</b> в шапке — таблица: сколько очков даёт слово из N букв с теми или иными бонусами (×2/×3 — бонус буквы, с2/с3 — бонус слова).</p>
+
+  <h4 class="help-h">8. Экспериментальный режим «перелёт»</h4>
+  <p class="help-p">Вы набираете <b>P очков на поле</b> (ДО умножения на множитель) и хотите <b>переодеться</b> — переключиться на множитель M, не перебрав остаток. Чтобы смена засчиталась, нужно сделать ещё <b>один ход с тем же M</b>. Режим подберёт множитель M так, чтобы <b>P&times;M не превышало остаток</b>, и построит план: совершенный ход M&times;P (галочка &#10003;), обязательный второй ход с тем же M и добор остатка 1&ndash;2 ходами — с <b>минимальным общим числом очков</b>.</p>
+  <ul class="help-list">
+    <li>Открывается <b>кнопкой-самолётиком после надписи «Результаты»</b> (после обычного подсчёта). Это экспериментальный режим — используйте с осторожностью, для тех, кто умеет переодеваться.</li>
+    <li>Укажите <b>очки на поле P</b> (не меньше 3). Кнопка «Подсчёт» покажет варианты на <b>2, 3 или 4 хода</b>: совершенный ход M&times;P (отмечен галочкой &#10003;), второй ход с тем же множителем и ходы, добирающие остаток до цели. Если с любым множителем будет перебор — калькулятор об этом сообщит.</li>
+    <li>Показаны <b>все</b> варианты в 2 хода и <b>лучшие 5</b> в 3 и в 4 хода (внутри группы — по возрастанию общего числа очков). Клик по строке — подсветка, кнопка в конце строки — копирование хода.</li>
+  </ul>
+</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-small" id="btn-help-cancel">Закрыть</button>
+      </div>
+    </div>
+  </div>
+  <!-- Всплывающее окно: экспериментальный режим «перелёт».
+       Открывается видимой кнопкой-самолётиком после надписи «Результаты». -->
+  <div class="modal-backdrop hidden" id="modal-overshoot">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="modal-overshoot-title">
+      <div class="modal-head">
+        <h3 id="modal-overshoot-title">Экспериментальный режим «перелёт»</h3>
+        <button type="button" class="modal-x" id="btn-over-close" title="Закрыть" aria-label="Закрыть окно">&#10005;</button>
+      </div>
+      <p class="modal-note over-warn">Используем с осторожностью, для тех, кто умеет переодеваться. Укажите <b>очки на поле</b> (P — очки слова ДО умножения на множитель). Калькулятор подберёт множитель M так, чтобы P&times;M не превышало остаток, и построит план: совершенный ход M&times;P, обязательный второй ход с тем же M (чтобы смена засчиталась) и добор остатка 1&ndash;2 ходами — с минимальным общим числом очков.</p>
+      <div class="over-params">
+        <div class="field">
+          <label for="over-s">Очки на поле (до умножения)</label>
+          <div class="field-row">
+            <input type="number" id="over-s" min="3" step="1" placeholder="P, например 9600">
+            <button type="button" class="clear-btn" id="btn-over-s-clear" title="Очистить поле" aria-label="Очистить поле «Очки на поле»"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+          </div>
+        </div>
+        <label class="over-bonus-chk" for="over-bonus">
+          <input type="checkbox" id="over-bonus">
+          <span>Первый ход совершался с бонусом за рекламу</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-over-calc">Подсчёт</button>
+        <button type="button" class="btn btn-small" id="btn-over-cancel">Закрыть</button>
+      </div>
+      <div id="over-results" class="over-results" aria-live="polite"></div>
+    </div>
+  </div>
+</form>
+<!-- Результаты -->
+<section id="results" class="card results hidden" aria-live="polite"></section>
+<style>
+/* calc.php (расширенная версия): после каждого хода «M × q» показываем подсчитанные очки
+   этого хода «= M×q» — мельче остальных чисел и серым (не мешает чтению).
+   .term-score — только в этой копии; .c (коричневые числа) не трогаем. */
+.term-score {
+  color: #94a3b8;            /* серый, приглушённый */
+  font-size: .82em;          /* мельче, чем .term (1.08rem) и .c */
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* calc.php (расширенная версия): НЕСКОЛЬКО ходов (2/3/4) — КАЖДЫЙ на своей строке
+   (столбиком): один ход — одна строка. На ВСЕХ экранах (десктоп и телефон)
+   и в обоих видах (результаты и «перелёт»). «× q» остаётся в строке хода
+   (inline). Кнопка копирования — под ходами. Общий класс .two/.three/.four,
+   поэтому перекрывает базовые колонки (3/4) и их media-правила. */
+/* !important: базовый .variant-row { grid-template-columns: 1fr 1fr auto }
+   в css/style.css побеждал в каскаде (отсюда «4 хода в 2 столбца» на телефоне);
+   !important гарантирует один ход на строку на всех экранах. */
+.variant-row.two,
+.variant-row.three,
+.variant-row.four { grid-template-columns: 1fr !important; }
+.variant-row.two .tq,
+.variant-row.three .tq,
+.variant-row.four .tq { display: inline !important; }
+</style>
+<script src="js/app2.js?v=26"></script>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <p class="foot-note">Все данные (вкладки, множители, результаты) сохраняются в вашем браузере (localStorage) и переживают закрытие вкладки.</p>
+    <p class="foot-year">2026</p>
+<div class="foot-sep" aria-hidden="true"></div>
+<p>Сделано Анной Николавной (Анчоус)</p>
+<div class="foot-sep" aria-hidden="true"></div>
+<p class="foot-contacts">С предложениями и багами пишите: <a href="mailto:akpsav&#64;gmail.com">akpsav@gmail.com</a> или в Telegram: <a href="https://t.me/AnnaMaria07" target="_blank" rel="noopener">@AnnaMaria07</a></p>
+  </div>
+</footer>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111841586', 'ym');
+    ym(111841586, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/111841586" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</body>
+</html>

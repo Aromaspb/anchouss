@@ -1,0 +1,676 @@
+/* Калькулятор Анчоус — стили */
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --accent: #0f766e;
+  --accent-dark: #115e59;
+  /* множители — один цвет, подсчитанные числа — другой */
+  --mult-color: #1d4ed8;
+  --calc-color: #b45309;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+/* Шапка */
+.site-header { background: var(--accent); color: #fff; }
+.header-inner { padding: 20px 16px; position: relative; }
+.site-header h1 { margin: 0; font-size: 1.6rem; font-weight: 700; }
+.subtitle { margin: 4px 0 0; opacity: .85; font-size: .95rem; }
+/* Анимированная рыбка в хедере: всё тело качается целиком,
+   хвост махает вокруг точки крепления (не отваливается) */
+.fish {
+  position: absolute; top: 50%; right: 26px;
+  width: 84px; height: 44px; margin-top: -22px;
+  pointer-events: none;
+  animation: fish-bob 2.6s ease-in-out infinite;
+}
+.fish .body {
+  position: absolute; left: 0; top: 7px;
+  width: 56px; height: 30px;
+  background: #fbbf24; border: 2px solid #92400e;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+.fish .eye {
+  position: absolute; left: 11px; top: 9px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #1e293b;
+}
+.fish .eye::after {
+  content: ""; position: absolute; left: 1px; top: 1px;
+  width: 2px; height: 2px; border-radius: 50%; background: #fff;
+}
+.fish .fin-top {
+  position: absolute; left: 20px; top: 0;
+  width: 0; height: 0;
+  border-left: 9px solid transparent; border-right: 9px solid transparent;
+  border-bottom: 9px solid #f59e0b;
+}
+.fish .fin-side {
+  position: absolute; left: 24px; top: 31px;
+  width: 0; height: 0;
+  border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  border-left: 9px solid #f59e0b;
+}
+/* Хвост: раздвоенный, вращается вокруг левого края (точка крепления к телу) */
+.fish .tail {
+  position: absolute; right: 0; top: 7px;
+  width: 30px; height: 30px;
+  transform-origin: left center;
+  animation: fish-tail 0.8s ease-in-out infinite;
+}
+.fish .tail::before,
+.fish .tail::after {
+  content: ""; position: absolute; left: 0;
+  width: 0; height: 0;
+  border-left: 26px solid #92400e;
+}
+.fish .tail::before { top: 0; border-top: 8px solid transparent; border-bottom: 5px solid transparent; }
+.fish .tail::after { bottom: 0; border-top: 5px solid transparent; border-bottom: 8px solid transparent; }
+.fish .tail-in {
+  position: absolute; left: 2px; top: 6px;
+  width: 0; height: 0;
+  border-left: 18px solid #fbbf24;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+}
+@keyframes fish-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-3deg); }
+}
+@keyframes fish-tail {
+  0%, 100% { transform: rotate(10deg); }
+  50% { transform: rotate(-16deg); }
+}
+@media (max-width: 560px) { .fish { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fish, .fish .tail { animation: none; }
+}
+main.container { padding-top: 20px; padding-bottom: 30px; }
+/* ===== Главная: герой + кнопка ===== */
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #0d4f4a 100%);
+  color: #fff; border-radius: 18px;
+  padding: 56px 28px; margin-bottom: 26px;
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgba(15, 118, 110, .28);
+}
+/* декоративные круги на фоне */
+.hero::before,
+.hero::after {
+  content: ""; position: absolute; border-radius: 50%;
+  background: rgba(255, 255, 255, .06); pointer-events: none;
+}
+.hero::before { width: 220px; height: 220px; top: -70px; right: -50px; }
+.hero::after { width: 150px; height: 150px; bottom: -60px; left: -40px; }
+.hero-inner { position: relative; max-width: 640px; margin: 0 auto; text-align: center; }
+.hero-kicker {
+  margin: 0 0 14px; font-size: .82rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; opacity: .8;
+}
+.hero-title {
+  margin: 0 0 16px; font-size: 2.1rem; line-height: 1.15; font-weight: 800;
+}
+.hero-text {
+  margin: 0 auto 30px; max-width: 520px;
+  font-size: 1.05rem; line-height: 1.55; opacity: .92;
+}
+/* красивая кнопка */
+.hero-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: #fff; color: #0f766e;
+  font-size: 1.12rem; font-weight: 800; text-decoration: none;
+  padding: 15px 30px; border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.hero-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0, 0, 0, .28); }
+.hero-btn:active { transform: translateY(-1px); }
+.hero-btn-arrow { font-size: 1.3rem; transition: transform .15s ease; }
+.hero-btn:hover .hero-btn-arrow { transform: translateX(5px); }
+/* ===== Главная: карточки возможностей ===== */
+.features {
+  display: grid; gap: 14px; margin-bottom: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.feature {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; padding: 20px 22px;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.feature:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, .1);
+  border-color: #bfe3df;
+}
+.feature-ico {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: #ecfdf5; color: var(--accent);
+  font-size: 1.5rem; margin-bottom: 14px;
+}
+.feature h3 { margin: 0 0 8px; font-size: 1.08rem; font-weight: 700; }
+.feature p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+@media (max-width: 560px) {
+  .hero { padding: 44px 20px; }
+  .hero-title { font-size: 1.7rem; }
+  .hero-btn { width: 100%; justify-content: center; }
+}
+/* Вкладки */
+.tabs-bar {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+/* разделитель между вкладами и кнопками экспорта/импорта */
+.tabs-bar-sep { width: 1px; height: 22px; background: var(--line); }
+.tab {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line); background: var(--card);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer;
+  font-size: .92rem; color: var(--ink);
+}
+.tab:hover { border-color: var(--accent); }
+.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tab .tab-x {
+  border: 0; background: transparent; cursor: pointer;
+  color: inherit; opacity: .7; font-size: 1rem; line-height: 1;
+  padding: 0 2px; border-radius: 50%;
+}
+.tab .tab-x:hover { opacity: 1; background: rgba(0,0,0,.12); }
+.tab .tab-rename {
+  border: 0; background: transparent; cursor: pointer;
+  color: inherit; opacity: .7; font-size: .85rem; padding: 0 2px;
+}
+.tab .tab-rename:hover { opacity: 1; }
+.tab input.tab-name-input {
+  border: 1px solid var(--line); border-radius: 6px;
+  font-size: .9rem; padding: 1px 6px; width: 120px;
+}
+/* Кнопки */
+.btn {
+  border: 1px solid var(--line); background: var(--card);
+  border-radius: 8px; padding: 8px 16px; cursor: pointer;
+  font-size: .95rem; color: var(--ink);
+}
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-small { padding: 5px 10px; font-size: .85rem; }
+/* Карточки */
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+}
+/* Форма */
+.grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-bottom: 14px;
+}
+.field label { display: block; font-weight: 600; margin-bottom: 5px; font-size: .92rem; }
+.field label small { font-weight: 400; color: var(--muted); white-space: nowrap; }
+.grid input[type="number"] {
+  width: 100%; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 8px;
+  font-size: 1rem;
+}
+.grid input[type="number"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+/* Множители — чипы */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; min-height: 34px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #eff6ff; border: 1px solid #bfdbfe;
+  color: var(--mult-color); border-radius: 999px;
+  padding: 4px 6px 4px 12px; font-weight: 700; font-size: .95rem;
+}
+/* .chip-x — удаление множителя: иконка корзины (SVG, в js/app.js) */
+.chip .chip-x {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--mult-color); opacity: .65; line-height: 1;
+  padding: 2px 4px; border-radius: 50%;
+}
+.chip .chip-x svg { display: block; }
+.chip .chip-x:hover { opacity: 1; background: #dbeafe; }
+/* Режим редактирования множителя (.chip.editing): кнопка удаления
+   (корзина) подсвечивается КРАСНЫМ — явно «удалить». Видимой кнопки
+   отмены нет (отмена — только по Escape). */
+.chip.editing .chip-x { color: #dc2626; opacity: 1; background: #fee2e2; }
+.chip.editing .chip-x:hover { background: #fecaca; }
+/* Редактирование множителя: клик по значению — инлайн-поля (число + подсказка) */
+.chip-edit { display: inline-flex; align-items: center; gap: 6px; }
+.chip-edit input {
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 3px 6px; font-size: .9rem; font-weight: 700;
+  font-family: inherit; color: var(--mult-color);
+}
+.chip-edit input.chip-edit-tip { font-weight: 400; color: var(--ink); background: #f8fafc; }
+.chip-edit input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.chip-edit-ok {
+  border: 0; background: transparent; cursor: pointer;
+  font-size: .95rem; line-height: 1; padding: 2px 4px; border-radius: 6px;
+  color: #15803d;
+  /* Расстояние до корзины (.chip-x) справа: gap .chip (8px) + этот
+     margin — чтобы при тапе по «Сохранить» не промахнуться в удаление. */
+  margin-right: 14px;
+}
+.chip-edit-ok:hover { background: #dcfce7; }
+.chips-empty { color: var(--muted); font-size: .9rem; padding: 6px 0; }
+/* minmax(0, 1fr) — колонка подсказки может сжиматься до 0, не вылезая за край
+   (обычный 1fr сжимается только до минимального содержимого — длинного placeholder) */
+.chips-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px; }
+#btn-add-mult { align-self: stretch; }
+/* Кнопка «+ Добавить» — в том же стиле, что кнопки «Свернуть»/«Показать еще»
+   (.three-toggle): бледно-бирюзовая заливка, пунктирная рамка */
+.mult-add-btn { background: #f0fdfa; border-style: dashed; color: var(--accent-dark); }
+.mult-add-btn:hover { background: #ccfbf1; }
+.mult-input { width: 165px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: .95rem; }
+.mult-tip-input {
+  min-width: 0; padding: 7px 10px;
+  border: 1px solid var(--line); border-radius: 8px;
+  font-size: .9rem; color: var(--ink); background: #f8fafc;
+}
+.mult-tip-input::placeholder { color: #94a3b8; }
+.mult-tip-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+/* Кнопки раздела «Множители» (вверху): «Копировать все» (скрыта, если
+   множителей нет — .hidden в renderChips) / «Добавить список» */
+.chips-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+/* Форма добавления множителя: подзаголовок «Новый множитель» + строка
+   (кнопка «+ Добавить» + поле + подсказка) */
+.mult-add { margin-top: 12px; }
+.mult-add-title { font-weight: 600; font-size: .92rem; margin-bottom: 6px; }
+/* Всплывающее окно "Добавить список множителей" */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(15, 23, 42, .45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal {
+  background: var(--card); border-radius: 12px;
+  width: 100%; max-width: 460px;
+  padding: 18px 20px 20px;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, .35);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.modal-head h3 { margin: 0; font-size: 1.08rem; }
+.modal-x {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--muted); font-size: 1.05rem; line-height: 1;
+  padding: 4px 7px; border-radius: 50%;
+}
+.modal-x:hover { background: #f1f5f9; color: var(--ink); }
+.modal-note { margin: 8px 0 12px; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.modal-row { display: flex; gap: 8px; align-items: flex-start; }
+.modal-row textarea {
+  flex: 1 1 auto; min-width: 0;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  font-family: inherit; font-size: .95rem; color: var(--ink);
+  resize: vertical; min-height: 110px;
+}
+.modal-row textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+/* Вкладки внутри модалки (импорт: из текста/из файла; экспорт: в файл/в текст) */
+.modal-tabs { display: flex; gap: 6px; margin: 2px 0 12px; }
+.modal-tab {
+  flex: 1; padding: 8px 10px;
+  border: 1px solid var(--line); background: #f8fafc; color: var(--muted);
+  border-radius: 8px; cursor: pointer; font-size: .9rem;
+}
+.modal-tab:hover { border-color: var(--accent); color: var(--accent-dark); }
+.modal-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* Способ импорта: перезаписать / добавить (радио) */
+.import-mode { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.radio-opt { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink); cursor: pointer; }
+.radio-opt input { margin: 0; accent-color: var(--accent); }
+/* Выбор файла (модалка импорта) */
+.file-pick { display: flex; align-items: center; gap: 10px; }
+.file-pick input[type="file"] { flex: 1 1 auto; min-width: 0; font-size: .88rem; }
+.file-name { color: var(--muted); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+/* Всплывающее уведомление (toast): появляется внизу по центру, само скрывается */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: #1e293b; color: #f8fafc;
+  padding: 10px 18px; border-radius: 8px;
+  font-size: .9rem; z-index: 200; max-width: 90vw;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .3);
+  opacity: 0; transition: opacity .25s ease, transform .25s ease;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.ok { background: #15803d; }
+.toast.err { background: #b91c1c; }
+/* Узкие экраны: подсказка — на отдельной строке, кнопка — по высоте обоих полей.
+   Порог 700px: покрывает смартфоны с широким CSS-viewport (высокий DPR) */
+@media (max-width: 700px) {
+  .chips-row { grid-template-columns: auto minmax(0, 1fr); }
+  #btn-add-mult { grid-row: 1 / 3; }
+  .mult-paste-row { grid-column: 2; grid-row: 1; }
+  #new-mult { width: auto; flex: 1 1 auto; min-width: 0; }
+  #new-mult-tip { grid-column: 2; grid-row: 2; }
+}
+.actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+/* Результаты */
+.results h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.results .summary { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
+/* Заголовок «Результаты»: после надписи — видимая кнопка-самолётик
+   .over-trigger (экспериментальный режим «перелёт»). */
+.results .results-h { display: flex; align-items: center; gap: 8px; }
+.over-trigger {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--accent); padding: 2px 4px; margin: 0;
+  border-radius: 6px; line-height: 0;
+}
+.over-trigger svg { display: block; }
+.over-trigger:hover { background: rgba(15, 118, 110, .12); }
+.cheat-trigger {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--accent); padding: 2px 4px; margin: 0;
+  border-radius: 6px; line-height: 0;
+}
+.cheat-trigger svg { display: block; }
+.cheat-trigger:hover { background: rgba(15, 118, 110, .12); }
+.group-title {
+  font-weight: 700; font-size: .95rem; margin: 18px 0 8px;
+  color: var(--accent-dark);
+}
+.variant-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px; align-items: start;
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 14px; margin-bottom: 8px; background: #fafcff;
+}
+/* одно действие — один термин на всю ширину (+ кнопка копирования) */
+.variant-row:not(.two):not(.three) { grid-template-columns: 1fr auto; }
+/* клик по строке: только подсветка (выделение); копирование — кнопкой .row-copy-btn */
+.variant-row { cursor: pointer; }
+.variant-row:hover { border-color: var(--accent); }
+/* выделенная строка — МЕНЕЕ насыщенный фон (не «кричащий») + тонкая рамка
+   + акцентная полоска слева (inset), чтобы было видно, какая строка выбрана */
+.variant-row.selected {
+  background: #eaf5f3; border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px rgba(15, 118, 110, .18);
+}
+/* три действия — три колонки (+ кнопка копирования) */
+.variant-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+.variant-row .term { font-size: 1.08rem; word-break: break-word; }
+/* два и три действия: "× q" каждого действия — на отдельной (второй) строке.
+   Термины переносятся одинаково, строка читается ровнее */
+.variant-row.two .tq,
+.variant-row.three .tq { display: block; }
+/* блок "Три хода": по умолчанию 2 варианта, кнопка "Развернуть" — остальные */
+.three-block { margin-top: 2px; }
+.three-toggle {
+  margin: 2px 0 10px;
+  border-style: dashed; color: var(--accent-dark);
+  background: #f0fdfa;
+}
+.three-toggle:hover { background: #ccfbf1; }
+/* Кнопка копирования хода в конце строки результата: маленькая квадратная,
+   как .paste-btn (иконка «копировать»). .ok/.err — вспышки (общие с .paste-btn) */
+.row-copy-btn {
+  width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--muted); cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.row-copy-btn:hover { border-color: var(--accent); background: #f0fdfa; color: var(--accent-dark); }
+.row-copy-btn:active { transform: translateY(1px); }
+.row-copy-btn svg { display: block; }
+@media (max-width: 640px) {
+  /* на узком экране три термина — в одну колонку (столбиком); кнопка копирования — отдельной строкой под ними */
+  .variant-row.three { grid-template-columns: 1fr; }
+  .variant-row.three .tq { display: inline; }
+}
+/* ===== Экспериментальный режим «перелёт» (модалка #modal-overshoot) =====
+   Строки вариантов: 2/3/4 термина + кнопка копирования.
+   .four — четыре термина в четыре колонки (на узком — столбиком). */
+.variant-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+.variant-row.four .tq { display: block; }
+@media (max-width: 640px) {
+  .variant-row.four { grid-template-columns: 1fr; }
+  .variant-row.four .tq { display: inline; }
+}
+/* Совершенный ход (уже набрано): галочка + чуть приглушённый термин,
+   чтобы отличить от ходов, которые ещё нужно сделать */
+.term.done { position: relative; }
+.done-mark {
+  display: inline-block; margin-right: 4px;
+  color: #15803d; font-weight: 700; font-size: .95em;
+  vertical-align: baseline;
+}
+/* Модалка «перелёт»: предупреждение (жёлтый фон) + блок результатов */
+.over-warn {
+  background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;
+  padding: 10px 12px; color: #92400e;
+}
+.over-params { margin: 4px 0 2px; }
+.over-params .field { margin-bottom: 0; }
+.over-params input[type="number"] {
+  width: 100%; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 8px; font-size: 1rem;
+}
+.over-params input[type="number"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+/* Галочка «первый ход совершался с бонусом за рекламу» в модалке «перелёт» */
+.over-bonus-chk {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 10px 0 0; font-size: .9rem; color: var(--ink); cursor: pointer;
+}
+.over-bonus-chk input { margin-top: 3px; accent-color: var(--accent); }
+.over-results { margin-top: 14px; }
+.over-results:empty { margin-top: 0; }
+/* множители — синим, подсчитанные числа — коричнево-оранжевым */
+.m { color: var(--mult-color); font-weight: 700; }
+.c { color: var(--calc-color); font-weight: 700; }
+/* подсказка привязана к множителю .m (НЕ ко всей ячейке .term): тап по
+   множителю показывает подсказку, тап по «× q» / пустому месту — нет.
+   user-select: none, чтобы тап не начинал выделение текста. */
+.m[data-tip] {
+  cursor: help;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: rgba(15, 118, 110, .25);
+}
+/* Всплывающая подсказка к множителю: на десктопе — при наведении,
+   на тач-экранах — по тапу (нативный title на смартфоне не работает) */
+.tip-pop {
+  /* z-index 250 — ВЫШЕ фона модалки (.modal-backdrop, 100) и toast (200):
+     иначе подсказка, показанная в окне «перелёт», рендерится под затемнением
+     и невидима. */
+  position: fixed; z-index: 250; max-width: 260px;
+  background: #1e293b; color: #f8fafc;
+  font-size: .85rem; line-height: 1.35; font-weight: 400;
+  padding: 7px 11px; border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .3);
+  opacity: 0; transform: translateY(4px);
+  transition: opacity .15s ease, transform .15s ease;
+  pointer-events: none;
+}
+.tip-pop.show { opacity: 1; transform: translateY(0); }
+/* (m+b): на узком экране перенос строки начинается со знака "+" */
+.m-brk { display: inline-block; white-space: nowrap; }
+/* Кнопка "Вставить из буфера": квадратная, стоит слева от поля ввода.
+   .ok — зелёная вспышка при успешной вставке, .err — красная, если
+   буфер пуст или недоступен (Clipboard API требует https и разрешения) */
+.paste-btn {
+  flex: 0 0 auto;
+  width: 38px; height: 38px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--muted); cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.paste-btn:hover { border-color: var(--accent); background: #f0fdfa; color: var(--accent-dark); }
+.paste-btn:active { transform: translateY(1px); }
+.paste-btn svg { display: block; }
+/* вспышки для .paste-btn (квадратная) и .btn (текстовая, напр. "Копировать") */
+.paste-btn.ok, .btn.ok { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+.paste-btn.err, .btn.err { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+/* строка "кнопка + поле": числовые поля формы и поле "новый множитель" */
+.field-row, .mult-paste-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.field-row input[type="number"] { flex: 1 1 auto; min-width: 0; }
+.empty-note { color: var(--muted); font-style: italic; }
+/* Подвал: по центру, разделители между блоками, контакты — коричневым (как очки) */
+.site-footer { border-top: 1px solid var(--line); background: var(--card); }
+.site-footer .container { padding: 20px 16px; text-align: center; }
+.site-footer p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.site-footer .foot-note { margin-bottom: 12px; }
+.site-footer .foot-sep {
+  width: 56px; height: 2px; border-radius: 2px;
+  background: var(--line); margin: 14px auto;
+}
+.site-footer .foot-year { font-weight: 700; color: var(--ink); font-size: .9rem; }
+.site-footer .foot-contacts a { color: var(--calc-color); font-weight: 600; }
+.site-footer .foot-contacts a:hover { text-decoration: underline; }
+.hidden { display: none; }
+/* ===== Меню в зелёной шапке (page_header.php, $headerMenu) =====
+   Кнопки-вкладки: прозрачные, белые, активная — белая с тёмным текстом.
+   На узком экране переносятся на вторую строку под заголовком. */
+.header-menu {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  margin-top: 14px;
+}
+.header-menu-btn {
+  border: 1px solid rgba(255, 255, 255, .45);
+  background: rgba(255, 255, 255, .12);
+  color: #fff; border-radius: 999px;
+  padding: 6px 14px; font-size: .88rem; cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.header-menu-btn:hover { background: rgba(255, 255, 255, .28); border-color: rgba(255, 255, 255, .8); }
+.header-menu-btn.active { background: #fff; color: var(--accent-dark); border-color: #fff; font-weight: 600; }
+/* Кнопка «очистить поле»: квадратная, справа от поля (зеркало .paste-btn).
+   Hover — красный (действие «удалить») */
+.clear-btn {
+  flex: 0 0 auto;
+  width: 38px; height: 38px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--muted); cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.clear-btn:hover { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+.clear-btn:active { transform: translateY(1px); }
+.clear-btn svg { display: block; }
+/* Скрыть спиннеры (стрелки вверх/вниз) у числовых полей —
+   вместо них кнопка «очистить» */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+/* Широкая модалка (Шпаргалка / Справка): шире обычной, со скроллом */
+.modal-wide { max-width: 640px; max-height: 86vh; overflow-y: auto; }
+.help-body { margin-top: 2px; }
+.help-p { margin: 10px 0; font-size: .95rem; line-height: 1.5; }
+.help-h { margin: 18px 0 6px; font-size: 1rem; color: var(--accent-dark); }
+.help-list { margin: 8px 0; padding-left: 22px; font-size: .93rem; line-height: 1.55; }
+.help-list li { margin-bottom: 6px; }
+.help-ex {
+  background: #f8fafc; border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px; margin: 12px 0;
+}
+/* Игровое поле: сетка 3×3 на голубом фоне (как в игре),
+   белые клетки с очками буквы (позицией в слове) */
+.board {
+  display: grid; grid-template-columns: repeat(3, 56px); gap: 6px;
+  width: max-content; margin: 0 auto 10px;
+  background: #bfdbfe; padding: 8px; border-radius: 8px;
+}
+.sq {
+  position: relative; width: 56px; height: 56px;
+  background: #fff; border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; font-weight: 600; color: #334155;
+}
+.sq.empty { background: transparent; box-shadow: none; }
+/* Бонусный уголок (CSS-треугольник + подпись):
+   tr — верх-право, красный ×2/×3 (бонус буквы);
+   bl — низ-лево, фиолетовый с2/с3 (бонус слова) */
+.bn { position: absolute; width: 26px; height: 26px; display: flex; pointer-events: none; }
+/* position: relative — чтобы ::before (треугольник) позиционировался
+   относительно бейджа, а не ближайшего позиционированного предка */
+.bn-inline { position: relative; display: inline-flex; width: 28px; height: 28px; vertical-align: middle; }
+/* Подпись внутри уголка: position+z-index — ИНАЧЕ треугольник (::before,
+   позиционированный) рисуется СВЕРХУ текста и надпись не видна */
+.bn-t { position: relative; z-index: 1; }
+.bn, .bn-inline { color: #fff; font-size: .62rem; font-weight: 700; line-height: 1; }
+.bn.tr, .bn-inline.tr { align-items: flex-start; justify-content: flex-end; padding: 3px 4px 0 0; }
+.bn.bl, .bn-inline.bl { align-items: flex-end; justify-content: flex-start; padding: 0 0 3px 4px; }
+.bn::before, .bn-inline::before { content: ""; position: absolute; width: 0; height: 0; }
+.bn.tr::before, .bn-inline.tr::before {
+  top: 0; right: 0;
+  border-top: 26px solid #ef4444; border-left: 26px solid transparent;
+  border-top-right-radius: 6px;
+}
+.bn.bl::before, .bn-inline.bl::before {
+  bottom: 0; left: 0;
+  border-bottom: 26px solid #8b5cf6; border-right: 26px solid transparent;
+  border-bottom-left-radius: 6px;
+}
+/* ===== Шпаргалка: таблица «N очков → комбинации плиток» =====
+   Плитка-буква (.ctile) — белый квадрат; бонусный уголок (.cb) —
+   tr (верх-право) = бонус буквы ×2/×3, bl (низ-лево) = бонус слова с2/с3.
+   Цвет по множителю: ×2/с2 — красный, ×3/с3 — фиолетовый (--cbc). */
+.cheat-legend { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; font-size: .85rem; color: var(--muted); }
+.cheat-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+.cheat-note { font-size: .82rem; color: var(--muted); line-height: 1.4; padding-left: 42px; }
+.cheat-table { margin-top: 2px; }
+.cheat-row { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; border-bottom: 1px solid #94a3b8; }
+.cheat-row:last-child { border-bottom: none; }
+.cheat-n { flex: 0 0 58px; font-weight: 700; color: var(--accent-dark); font-size: .9rem; padding-top: 3px; }
+.cheat-combos { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cheat-combo { display: flex; gap: 3px; }
+.cheat-or { color: var(--muted); font-size: .82rem; }
+.ctile {
+  position: relative; width: 36px; height: 36px; flex: 0 0 auto;
+  background: #fff; border-radius: 6px; overflow: hidden;
+  border: 1px solid #334155;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .35);
+}
+.ctile .cb { position: absolute; width: 24px; height: 24px; display: flex; color: #fff; font-size: .6rem; font-weight: 700; line-height: 1; }
+.ctile .cb::before { content: ""; position: absolute; width: 24px; height: 24px; }
+.ctile .cb span { position: relative; z-index: 1; }
+.ctile .cb.tr { top: 0; right: 0; align-items: flex-start; justify-content: flex-end; padding: 2px 3px 0 0; }
+.ctile .cb.tr::before { top: 0; right: 0; background: linear-gradient(to bottom left, var(--cbc) 50%, transparent 50.5%); }
+.ctile .cb.bl { bottom: 0; left: 0; align-items: flex-end; justify-content: flex-start; padding: 0 0 2px 3px; }
+.ctile .cb.bl::before { bottom: 0; left: 0; background: linear-gradient(to top right, var(--cbc) 50%, transparent 50.5%); }
+.cb.x2, .cb.w2 { --cbc: #ef4444; }
+.cb.x3, .cb.w3 { --cbc: #8b5cf6; }
+/* «Старая шпаргалка» — компактный текстовый список внизу */
+.cheat-old { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.cheat-old h4 { margin: 0 0 8px; font-size: .98rem; color: var(--accent-dark); }
+.cheat-old ul { margin: 0; padding-left: 20px; font-size: .87rem; line-height: 1.55; color: var(--muted); }
+/* «Три хода»: заголовок с верхней кнопкой «Свернуть»
+   (синхронно с нижней .three-toggle) */
+.three-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.three-toggle-top { margin: 0; }
+/* «Оптимальный подбор» — подзаголовок внутри развёрнутого блока «Три хода»
+   + пояснительная строка мелким приглушённым текстом */
+.opt-sub {
+  margin: 14px 0 4px; padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  color: var(--accent-dark); font-weight: 700; font-size: 1.05rem;
+}
+.opt-note { margin: 0 0 10px; color: var(--muted); font-size: .85rem; }
+/* Инлайн-редактирование множителя (.chip-edit): на узком экране поля
+   сжимаются (min-width: 0), кнопки — компактнее, всё остаётся в чипе
+   и не вылезает за правый край (было: поле подсказки выталкивало
+   содержимое чипа вправо). */
+.chip-edit input { min-width: 0; }
+@media (max-width: 700px) {
+  .chip-edit { flex-wrap: wrap; gap: 4px; }
+  .chip-edit input.chip-edit-v { width: 56px; padding: 3px 4px; }
+  .chip-edit input.chip-edit-tip { flex: 1 1 110px; }
+  .chip-edit-ok { padding: 2px 3px; margin-right: 10px; }
+}
